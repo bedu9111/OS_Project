@@ -124,3 +124,595 @@ A finite simulation eventually completes every process, so it does not prove inf
 - Add automated unit tests for each scheduling engine
 
 ## Demo Link : https://os-project-omega-three.vercel.app/
+
+
+
+
+class InvalidRentalPeriodException extends Exception {
+    InvalidRentalPeriodException(String message) {
+        super(message);
+    }
+}
+
+class VehicleNotAvailableException extends Exception {
+    VehicleNotAvailableException(String message) {
+        super(message);
+    }
+}
+
+abstract class Vehicle {
+    private String id;
+    private String model;
+    private boolean rentStatus;
+
+    Vehicle(String id, String model) {
+        this.id = id;
+        this.model = model;
+        this.rentStatus = false;
+    }
+
+    public String getModel() {
+        return model;
+    }
+
+    public boolean isRented() {
+        return rentStatus;
+    }
+
+    public void setRentStatus(boolean status) {
+        rentStatus = status;
+    }
+
+    abstract double requestRent(int days)
+        throws InvalidRentalPeriodException,
+               VehicleNotAvailableException;
+}
+
+class Car extends Vehicle {
+    Car(String id, String model) {
+        super(id, model);
+    }
+
+    @Override
+    double requestRent(int days)
+        throws InvalidRentalPeriodException,
+               VehicleNotAvailableException {
+
+        if (days <= 0)
+            throw new InvalidRentalPeriodException(
+                "Invalid rental period");
+
+        if (isRented())
+            throw new VehicleNotAvailableException(
+                "Car is already rented");
+
+        setRentStatus(true);
+        return days * 1000;
+    }
+}
+
+class Bike extends Vehicle {
+    Bike(String id, String model) {
+        super(id, model);
+    }
+
+    @Override
+    double requestRent(int days)
+        throws InvalidRentalPeriodException,
+               VehicleNotAvailableException {
+
+        if (days <= 0)
+            throw new InvalidRentalPeriodException(
+                "Invalid rental period");
+
+        if (isRented())
+            throw new VehicleNotAvailableException(
+                "Bike is already rented");
+
+        setRentStatus(true);
+        return days * 300;
+    }
+}
+
+public class VehicleRental {
+    public static void main(String[] args) {
+
+        Vehicle car = new Car("C101", "Toyota");
+        Vehicle bike = new Bike("B101", "Honda");
+
+        try {
+            System.out.println("Car Rent: Rs. " 
+                               + car.requestRent(3));
+
+            System.out.println("Bike Rent: Rs. "
+                               + bike.requestRent(2));
+
+            car.requestRent(2);
+
+        } catch (InvalidRentalPeriodException |
+                 VehicleNotAvailableException e) {
+            System.out.println(e.getMessage());
+        }
+
+        try {
+            bike.requestRent(0);
+
+        } catch (InvalidRentalPeriodException |
+                 VehicleNotAvailableException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+}
+
+
+
+
+
+
+
+class Download extends Thread {
+    private String fileName;
+
+    Download(String fileName) {
+        this.fileName = fileName;
+    }
+
+    @Override
+    public void run() {
+        try {
+            for (int i = 0; i <= 100; i += 5) {
+
+                System.out.println(fileName + " : " + i + "%");
+
+                if (i < 100)
+                    Thread.sleep(500);
+            }
+
+        } catch (InterruptedException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+}
+
+public class DownloadManager {
+    public static void main(String[] args)
+        throws InterruptedException {
+
+        Download t1 = new Download("video.mp4");
+        Download t2 = new Download("music.mp3");
+        Download t3 = new Download("report.pdf");
+
+        t1.start();
+        t2.start();
+        t3.start();
+
+        t1.join();
+        t2.join();
+        t3.join();
+
+        System.out.println("All downloads complete");
+    }
+}
+
+
+
+
+
+
+import java.util.ArrayList;
+
+class MyStack {
+    ArrayList<Integer> stack = new ArrayList<>();
+
+    void push(int value) {
+        stack.add(value);
+    }
+
+    int pop() {
+        if (isEmpty()) {
+            System.out.println("Stack Underflow");
+            return -1;
+        }
+
+        return stack.remove(stack.size() - 1);
+    }
+
+    int peek() {
+        if (isEmpty())
+            return -1;
+
+        return stack.get(stack.size() - 1);
+    }
+
+    boolean isEmpty() {
+        return stack.isEmpty();
+    }
+
+    void display() {
+        System.out.println(stack);
+    }
+}
+
+public class StackDemo {
+    public static void main(String[] args) {
+
+        MyStack s = new MyStack();
+
+        s.push(10);
+        s.push(20);
+        s.push(30);
+
+        System.out.print("Stack: ");
+        s.display();
+
+        System.out.println("Popped: " + s.pop());
+        System.out.println("Top: " + s.peek());
+
+        System.out.print("Updated Stack: ");
+        s.display();
+
+        System.out.println("Is Empty: " + s.isEmpty());
+    }
+}
+
+
+
+import java.util.ArrayList;
+
+class MyQueue {
+    ArrayList<Integer> queue = new ArrayList<>();
+
+    void enqueue(int value) {
+        queue.add(value);
+    }
+
+    int dequeue() {
+        if (isEmpty()) {
+            System.out.println("Queue Underflow");
+            return -1;
+        }
+
+        return queue.remove(0);
+    }
+
+    int peek() {
+        if (isEmpty())
+            return -1;
+
+        return queue.get(0);
+    }
+
+    boolean isEmpty() {
+        return queue.isEmpty();
+    }
+
+    void display() {
+        System.out.println(queue);
+    }
+}
+
+public class QueueDemo {
+    public static void main(String[] args) {
+
+        MyQueue q = new MyQueue();
+
+        q.enqueue(10);
+        q.enqueue(20);
+        q.enqueue(30);
+
+        System.out.print("Queue: ");
+        q.display();
+
+        System.out.println("Removed: " + q.dequeue());
+        System.out.println("Front: " + q.peek());
+
+        System.out.print("Updated Queue: ");
+        q.display();
+
+        System.out.println("Is Empty: " + q.isEmpty());
+    }
+}
+
+
+
+import java.io.*;
+
+public class FileCopy {
+    public static void main(String[] args) {
+
+        if (args.length != 2) {
+            System.out.println(
+                "Usage: java FileCopy source destination");
+            return;
+        }
+
+        try (
+            FileInputStream fis = new FileInputStream(args[0]);
+            FileOutputStream fos = new FileOutputStream(args[1])
+        ) {
+
+            int data;
+
+            while ((data = fis.read()) != -1) {
+                fos.write(data);
+            }
+
+            System.out.println("File copied successfully.");
+
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+}
+
+
+
+import java.io.*;
+
+class Student implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    int id;
+    String name;
+    double marks;
+
+    Student(int id, String name, double marks) {
+        this.id = id;
+        this.name = name;
+        this.marks = marks;
+    }
+
+    void display() {
+        System.out.println("ID: " + id);
+        System.out.println("Name: " + name);
+        System.out.println("Marks: " + marks);
+    }
+}
+
+public class SerializationDemo {
+    public static void main(String[] args) {
+
+        Student s1 = new Student(101, "Rahul", 85.5);
+
+        // Serialization
+        try (
+            ObjectOutputStream out = new ObjectOutputStream(
+                new FileOutputStream("student.ser"))
+        ) {
+
+            out.writeObject(s1);
+
+            System.out.println("Object serialized successfully.");
+
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+        }
+
+        // Deserialization
+        try (
+            ObjectInputStream in = new ObjectInputStream(
+                new FileInputStream("student.ser"))
+        ) {
+
+            Student s2 = (Student) in.readObject();
+
+            System.out.println("Object deserialized successfully.");
+
+            s2.display();
+
+        } catch (IOException | ClassNotFoundException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+}
+
+
+import java.sql.*;
+
+public class CRUDDemo {
+
+    public static void main(String[] args) {
+
+        try {
+            Class.forName("org.sqlite.JDBC");
+
+            Connection con = DriverManager.getConnection(
+                "jdbc:sqlite:college.db");
+
+            Statement st = con.createStatement();
+
+            // Create Table
+            st.executeUpdate(
+                "CREATE TABLE IF NOT EXISTS Student (" +
+                "id INTEGER PRIMARY KEY, " +
+                "name TEXT, marks REAL)");
+
+            // CREATE - Insert record
+            st.executeUpdate(
+                "INSERT INTO Student VALUES (101, 'Rahul', 85)");
+
+            System.out.println("Record inserted successfully.");
+
+            // READ - Display records
+            ResultSet rs = st.executeQuery(
+                "SELECT * FROM Student");
+
+            System.out.println("Student Records:");
+
+            while (rs.next()) {
+                System.out.println(
+                    rs.getInt("id") + " " +
+                    rs.getString("name") + " " +
+                    rs.getDouble("marks"));
+            }
+
+            rs.close();
+
+            // UPDATE - Modify record
+            st.executeUpdate(
+                "UPDATE Student SET marks = 95 WHERE id = 101");
+
+            System.out.println("Record updated successfully.");
+
+            // Display updated record
+            rs = st.executeQuery("SELECT * FROM Student");
+
+            while (rs.next()) {
+                System.out.println(
+                    rs.getInt("id") + " " +
+                    rs.getString("name") + " " +
+                    rs.getDouble("marks"));
+            }
+
+            rs.close();
+
+            // DELETE - Remove record
+            st.executeUpdate(
+                "DELETE FROM Student WHERE id = 101");
+
+            System.out.println("Record deleted successfully.");
+
+            st.close();
+            con.close();
+
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+    }
+}
+
+
+
+
+import java.awt.*;
+import java.awt.event.*;
+
+public class AWTDemo extends Frame
+    implements ActionListener {
+
+    TextField t1, t2;
+    Button b;
+    Label result;
+
+    AWTDemo() {
+
+        setTitle("Addition Calculator");
+        setSize(350, 250);
+        setLayout(new FlowLayout());
+
+        add(new Label("First Number:"));
+        t1 = new TextField(15);
+        add(t1);
+
+        add(new Label("Second Number:"));
+        t2 = new TextField(15);
+        add(t2);
+
+        b = new Button("Add");
+        add(b);
+
+        result = new Label("Result:              ");
+        add(result);
+
+        b.addActionListener(this);
+
+        addWindowListener(new WindowAdapter() {
+            public void windowClosing(WindowEvent e) {
+                dispose();
+            }
+        });
+
+        setVisible(true);
+    }
+
+    public void actionPerformed(ActionEvent e) {
+
+        try {
+            int a = Integer.parseInt(t1.getText());
+            int b = Integer.parseInt(t2.getText());
+
+            result.setText("Result: " + (a + b));
+
+        } catch (NumberFormatException ex) {
+            result.setText("Invalid Input");
+        }
+    }
+
+    public static void main(String[] args) {
+        new AWTDemo();
+    }
+}
+
+
+
+import java.awt.*;
+import java.awt.event.*;
+
+public class MouseDemo extends Frame
+    implements MouseListener {
+
+    Label l;
+
+    MouseDemo() {
+
+        setSize(400, 300);
+        setTitle("Mouse Event");
+        setLayout(new FlowLayout());
+
+        l = new Label("Perform Mouse Action");
+        add(l);
+
+        addMouseListener(this);
+
+        addWindowListener(new WindowAdapter() {
+            public void windowClosing(WindowEvent e) {
+                dispose();
+            }
+        });
+
+        setVisible(true);
+    }
+
+    public void mouseClicked(MouseEvent e) {
+        l.setText("Mouse Clicked");
+    }
+
+    public void mousePressed(MouseEvent e) {
+        l.setText("Mouse Pressed");
+    }
+
+    public void mouseReleased(MouseEvent e) {
+        l.setText("Mouse Released");
+    }
+
+    public void mouseEntered(MouseEvent e) {
+        l.setText("Mouse Entered");
+    }
+
+    public void mouseExited(MouseEvent e) {
+        l.setText("Mouse Exited");
+    }
+
+    public static void main(String[] args) {
+        new MouseDemo();
+    }
+}
+
+
+
+
+curl -L -o mysql-connector-j-9.3.0.jar https://repo.maven.apache.org/maven2/com/mysql/mysql-connector-j/9.3.0/mysql-connector-j-9.3.0.jar
+
+
+ls *.jar
+
+javac -cp "*" CRUDDemo.java
+
+java -cp ".:*" CRUDDemo
+
+
+
+
+
+
