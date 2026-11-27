@@ -509,78 +509,81 @@ public class SerializationDemo {
 
 
 import java.sql.*;
-
-public class CRUDDemo {
-
-    public static void main(String[] args) {
-
+public class CRUD {
+    public  static  void main( String[] args ) {
         try {
-            Class.forName("org.sqlite.JDBC");
-
+            Class.forName("com.mysql.cj.jdbc.Driver");
             Connection con = DriverManager.getConnection(
-                "jdbc:sqlite:college.db");
-
+                "jdbc:mysql://localhost:3306/college",
+                "root",
+                "@mysql9841200245"
+            );
             Statement st = con.createStatement();
 
-            // Create Table
+            //Creating Table
             st.executeUpdate(
-                "CREATE TABLE IF NOT EXISTS Student (" +
-                "id INTEGER PRIMARY KEY, " +
-                "name TEXT, marks REAL)");
+                "create table if not exists Student(" +
+                "id int primary key ," +
+                "name varchar(30)," +
+                "marks double" +
+                ")"
+            );
+            System.out.println("Table Created Successfully");
 
-            // CREATE - Insert record
+            //Inserting some records
             st.executeUpdate(
-                "INSERT INTO Student VALUES (101, 'Rahul', 85)");
+                "insert into Student values(101,'Hem',99)"
+            );
+            System.out.println("Records Inserted Successfully");
 
-            System.out.println("Record inserted successfully.");
-
-            // READ - Display records
+            //Reading Records
+    
             ResultSet rs = st.executeQuery(
-                "SELECT * FROM Student");
-
-            System.out.println("Student Records:");
-
-            while (rs.next()) {
+                "select * from Student"
+            );
+            System.out.println("Student Records");
+            while( rs.next() ) {
                 System.out.println(
-                    rs.getInt("id") + " " +
+                    rs.getInt("id") + " " + 
                     rs.getString("name") + " " +
-                    rs.getDouble("marks"));
+                    rs.getDouble("marks") 
+                );
             }
-
             rs.close();
 
-            // UPDATE - Modify record
+            //Updating Records
             st.executeUpdate(
-                "UPDATE Student SET marks = 95 WHERE id = 101");
-
-            System.out.println("Record updated successfully.");
-
-            // Display updated record
-            rs = st.executeQuery("SELECT * FROM Student");
-
+                "update Student set marks = 100 where id = 101"
+            );
+            System.out.println("Updated Records");
+            rs = st.executeQuery(
+                "select * from Student"
+            );
             while (rs.next()) {
                 System.out.println(
-                    rs.getInt("id") + " " +
-                    rs.getString("name") + " " +
-                    rs.getDouble("marks"));
+                    rs.getInt("id") + " " + 
+                    rs.getString("name") + " " + 
+                    rs.getDouble("marks")
+                );
             }
-
             rs.close();
 
-            // DELETE - Remove record
+            //Deleting
             st.executeUpdate(
-                "DELETE FROM Student WHERE id = 101");
-
-            System.out.println("Record deleted successfully.");
+                "delete from Student where id = 101"
+            );
+            System.out.println("Record Deleted Successfully");
 
             st.close();
             con.close();
 
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
+        }
+        catch( Exception e ) {
+            System.out.println("Error:" + e.getMessage() );
         }
     }
 }
+        
 
 
 
